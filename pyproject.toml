@@ -1,0 +1,26 @@
+[project]
+name = "arxiv-rag"
+version = "0.1.0"
+description = "A RAG system over recent arXiv ML papers, with retrieval and answer evaluation."
+requires-python = ">=3.11"
+dependencies = [
+    "requests",
+    "feedparser",
+    "pypdf",
+    "psycopg[binary]",
+    "pgvector",
+    "sentence-transformers",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
