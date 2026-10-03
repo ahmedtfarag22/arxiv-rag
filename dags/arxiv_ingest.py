@@ -11,6 +11,9 @@ from airflow.sdk import DAG
 
 PROJECT = Path(__file__).resolve().parents[1]
 PYTHON = PROJECT / ".venv" / "bin" / "python"
+# Set the import path explicitly instead of relying on the editable-install .pth file:
+# macOS can flag files under .venv as hidden, and Python 3.12 skips hidden .pth files.
+RUN = f"cd {PROJECT} && PYTHONPATH={PROJECT / 'src'} {PYTHON} -m"
 
 with DAG(
     dag_id="arxiv_ingest",
@@ -24,12 +27,12 @@ with DAG(
 ) as dag:
     ingest = BashOperator(
         task_id="ingest",
-        bash_command=f"cd {PROJECT} && {PYTHON} -m arxiv_rag.pipeline --max-papers 200",
+        bash_command=f"{RUN} arxiv_rag.pipeline --max-papers 200",
         execution_timeout=timedelta(hours=2),
     )
     quality_checks = BashOperator(
         task_id="quality_checks",
-        bash_command=f"cd {PROJECT} && {PYTHON} -m arxiv_rag.checks",
+        bash_command=f"{RUN} arxiv_rag.checks",
         retries=0,                 # a failed check is a signal, not a flake
     )
     ingest >> quality_checks
